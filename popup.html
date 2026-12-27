@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ChatGPT Env &amp; Live PoW Monitor — PayForGPT</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon-32.png" alt="PayForGPT" class="brand-icon" width="26" height="26" />
+      <div>
+        <div class="brand-title" data-i18n="appTitle">AI 環境與實時 PoW 監測</div>
+        <div class="brand-sub" data-i18n="appSub">純本地零上傳 · PayForGPT 工具</div>
+      </div>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language switch">
+      <button type="button" id="btn-zh-hant" class="lang-btn active">繁體</button>
+      <button type="button" id="btn-zh-hans" class="lang-btn">简体</button>
+      <button type="button" id="btn-en" class="lang-btn">EN</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" id="tab-env" class="tab-btn active" role="tab" aria-selected="true" data-i18n="tabEnv">出口與環境自檢</button>
+    <button type="button" id="tab-pow" class="tab-btn" role="tab" aria-selected="false" data-i18n="tabPow">PoW 難度解讀</button>
+  </nav>
+
+  <main class="content">
+    <section id="panel-env" class="panel">
+      <div id="live-banner" class="live-banner idle">
+        <div class="live-head">
+          <div class="live-title-wrap">
+            <span id="live-dot" class="live-dot"></span>
+            <span class="live-label" data-i18n="liveBannerTitle">Live ChatGPT PoW</span>
+            <span id="live-age" class="live-age"></span>
+          </div>
+          <button type="button" id="btn-inspect-live" class="live-action hidden" data-i18n="inspectLive">解讀 →</button>
+        </div>
+        <div id="live-body" class="live-body"></div>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-copy">
+          <span class="toggle-title" data-i18n="badgeToggleLabel">顯示頁面懸浮燈</span>
+          <span class="toggle-sub" data-i18n="badgeToggleSub">在 chatgpt.com 右下角顯示非侵入式狀態膠囊</span>
+        </div>
+        <label class="switch" aria-label="Toggle floating badge">
+          <input type="checkbox" id="toggle-badge" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" data-i18n="localSignals">本地瀏覽器與出口線索</h2>
+          <button type="button" id="btn-run-env" class="btn-primary" data-i18n="runCheck">重新檢測</button>
+        </div>
+        <dl class="kv-grid" id="env-kv"></dl>
+        <div id="env-verdict" class="verdict neutral"></div>
+      </div>
+
+      <p class="disclaimer" data-i18n="envDisclaimer">
+        僅提供瀏覽器與網絡線索，不讀取任何帳號密碼、Cookie 或 Session，亦不代表 OpenAI 官方風控結論。
+      </p>
+    </section>
+
+    <section id="panel-pow" class="panel hidden">
+      <div class="card">
+        <h2 class="card-title" data-i18n="powHeading">輸入 PoW difficulty 十六進位值</h2>
+        <p class="card-desc" data-i18n="powDesc">
+          已支援自動填入 ChatGPT 實時捕獲值，亦可手動貼上 Network 中的 proofofwork.difficulty（如 0x00ffff、000032）本地解讀。
+        </p>
+        <div class="input-row">
+          <input id="pow-input" type="text" placeholder="e.g. 0x00ffff / 000032" autocomplete="off" spellcheck="false" />
+          <button type="button" id="btn-parse-pow" class="btn-primary" data-i18n="parseBtn">解讀</button>
+        </div>
+        <div class="samples" id="pow-samples">
+          <span class="samples-label" data-i18n="sampleLabel">快速範例：</span>
+          <button type="button" id="chip-use-live" class="chip chip-live hidden"></button>
+          <button type="button" class="chip" data-sample="0x01ffff">0x01ffff</button>
+          <button type="button" class="chip" data-sample="0x005200">0x005200</button>
+          <button type="button" class="chip" data-sample="0x001800">0x001800</button>
+          <button type="button" class="chip" data-sample="0x000280">0x000280</button>
+          <button type="button" class="chip" data-sample="000032">000032</button>
+        </div>
+        <div id="pow-result" class="verdict neutral"></div>
+        <div class="meter" aria-hidden="true">
+          <span class="seg" data-seg="1"></span>
+          <span class="seg" data-seg="2"></span>
+          <span class="seg" data-seg="3"></span>
+          <span class="seg" data-seg="4"></span>
+          <span class="seg" data-seg="5"></span>
+        </div>
+        <div class="export-bar">
+          <button type="button" id="btn-export-png" class="btn-outline" data-i18n="exportPng">匯出檢測卡片 (PNG)</button>
+          <span class="export-hint" data-i18n="exportHint">純本地 Canvas 渲染 · 960×540</span>
+        </div>
+      </div>
+      <p class="disclaimer" data-i18n="powDisclaimer">
+        強度分級源自社群經驗參考，不等於官方帳號標記結果；完整 5 道能力探針題請使用網頁版工具。
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-links">
+      <a id="link-env-web" href="https://payforgpt.com/tools/env-check?lang=zh-hant&utm_source=edge_addon&utm_medium=extension_popup&utm_campaign=env_pow_checker" target="_blank" rel="noopener noreferrer" data-i18n="linkEnvWeb">網頁版 6 維自檢</a>
+      <a id="link-pow-web" href="https://payforgpt.com/tools/jiangzhi-check?lang=zh-hant&utm_source=edge_addon&utm_medium=extension_popup&utm_campaign=env_pow_checker" target="_blank" rel="noopener noreferrer" data-i18n="linkPowWeb">完整降智探針</a>
+      <a id="link-hk-guide" href="https://payforgpt.com/zh-hant/region/hong-kong-macau-company-chatgpt-procurement-guide?utm_source=edge_addon&utm_medium=extension_popup&utm_campaign=env_pow_checker" target="_blank" rel="noopener noreferrer" data-i18n="linkHkGuide">港澳與企業開票</a>
+    </div>
+    <div class="footer-note" data-i18n="footerNote">獨立第三方工具 · 非 OpenAI 官方</div>
+  </footer>
+
+  <script src="lib/pow-core.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
